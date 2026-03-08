@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Eid Mubarak Shaista</title>
+
+<style>
+
+body{
+margin:0;
+overflow:hidden;
+font-family:serif;
+text-align:center;
+color:white;
+background:url("sky.jpg") center/cover no-repeat fixed;
+}
+
+/* star canvas */
+
+#starCanvas{
+position:fixed;
+top:0;
+left:0;
+}
+
+/* fireworks */
+
+#fireCanvas{
+position:fixed;
+top:0;
+left:0;
+pointer-events:none;
+z-index:5;
+}
+
+/* envelope */
+
+.envelope{
+position:absolute;
+top:-200px;
+left:50%;
+transform:translateX(-50%);
+width:90%;
+max-width:280px;
+height:160px;
+background:linear-gradient(145deg,#f6d365,#fda085);
+border-radius:12px;
+cursor:pointer;
+box-shadow:0 0 40px rgba(255,215,0,0.8);
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+color:#5a3e00;
+transition:1s;
+}
+
+.envelope.show{
+top:50%;
+transform:translate(-50%,-50%);
+}
+
+.flap{
+position:absolute;
+width:100%;
+height:100%;
+background:#ff5a5a;
+clip-path: polygon(0 0,100% 0,50% 50%);
+transition:1s;
+}
+
+.envelope.open .flap{
+transform:rotateX(180deg);
+}
+
+/* letter */
+
+.paper{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%) scale(0);
+width:90%;
+max-width:380px;
+background:#fff8dc;
+color:#333;
+padding:25px;
+border-radius:16px;
+box-shadow:0 0 40px rgba(0,0,0,0.7);
+transition:0.7s;
+border:3px solid #e6c26a;
+}
+
+.paper.show{
+transform:translate(-50%,-50%) scale(1);
+}
+
+.photo{
+width:120px;
+height:120px;
+border-radius:12px;
+border:5px solid gold;
+object-fit:cover;
+margin-bottom:15px;
+box-shadow:0 0 15px gold;
+}
+
+.heart{
+position:absolute;
+font-size:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<canvas id="starCanvas"></canvas>
+<canvas id="fireCanvas"></canvas>
+
+<div class="envelope" id="envelope" onclick="openLetter()">
+<div class="flap"></div>
+Click to Open 💌
+</div>
+
+<div class="paper" id="paper">
+
+<img src="shaista.jpg" class="photo">
+
+<h2 style="color:#b8860b;">Eid Mubarak Shaista 🌙</h2>
+
+<p>
+
+Eid ka chand bhi aaj kuch zyada roshan lagta hai❤️  
+shayad meri zindagi ka noor tumhare naam se milta hai.....
+
+<br><br>
+
+Shaista ..... jaise nazakat bhari roshni ☺️  
+jaise har lamhe me mehakti hui khushi.....
+
+<br><br>
+
+Sach kahun, meri zindagi me aakar  
+sabse khoobsurat cheez jo hui hai ....💞  
+woh tum ho, Shaista...🤍✨
+
+<br><br>
+
+Aur shayad tumhara naam hi  
+Eid ki roshni aur rehmat ka paighaam hai....
+
+<br><br>
+
+S – Sajdon ki khamosh dua  
+H – Hidayat ka chamakta noor  
+A – Allah ki ata hui rehmat  
+I – Imaan ki roshan raah  
+S – Sukoon bhari Eid ki raat  
+T – Taqdeer me likhi khushi  
+A – Ameen wali barkat  
+
+<br><br>
+
+Shaista, you are my Soul(Sol) and(an) Key(Ki) of Happiness 😊  
+<strong>SHA♥️</strong>
+
+</p>
+
+</div>
+
+<audio id="nasheed" src="nasheed.mp3"></audio>
+
+<script>
+
+/* canvas */
+
+const canvas=document.getElementById("starCanvas")
+const ctx=canvas.getContext("2d")
+
+canvas.width=window.innerWidth
+canvas.height=window.innerHeight
+
+let stars=[]
+
+for(let i=0;i<400;i++){
+stars.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+size:Math.random()*2
+})
+}
+
+/* TEXT */
+
+const text="SHAISTA"
+
+const temp=document.createElement("canvas")
+const tctx=temp.getContext("2d")
+
+temp.width=canvas.width
+temp.height=200
+
+let fontSize=Math.min(canvas.width/6,100)
+
+tctx.font=fontSize+"px serif"
+tctx.textAlign="center"
+tctx.fillText(text,temp.width/2,120)
+
+let targets=[]
+
+const data=tctx.getImageData(0,0,temp.width,temp.height).data
+
+for(let y=0;y<temp.height;y+=4){
+for(let x=0;x<temp.width;x+=4){
+
+let i=(y*temp.width+x)*4
+
+if(data[i+3]>150){
+targets.push({
+x:x,
+y:y+100
+})
+}
+
+}
+}
+
+let form=false
+
+function draw(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+stars.forEach((s,i)=>{
+
+if(form && targets[i]){
+s.x+=(targets[i].x-s.x)*0.02
+s.y+=(targets[i].y-s.y)*0.02
+}
+
+ctx.fillStyle="white"
+ctx.shadowColor="white"
+ctx.shadowBlur=6
+
+ctx.beginPath()
+ctx.arc(s.x,s.y,s.size,0,Math.PI*2)
+ctx.fill()
+
+})
+
+requestAnimationFrame(draw)
+
+}
+
+draw()
+
+setTimeout(()=>{
+
+form=true
+
+setTimeout(()=>{
+document.getElementById("envelope").classList.add("show")
+},3000)
+
+},2000)
+
+function openLetter(){
+
+document.getElementById("envelope").classList.add("open")
+document.getElementById("paper").classList.add("show")
+
+document.getElementById("nasheed").play()
+
+}
+
+/* hearts */
+
+function heart(){
+
+let h=document.createElement("div")
+
+h.className="heart"
+h.innerHTML="💖"
+
+h.style.left=Math.random()*window.innerWidth+"px"
+
+document.body.appendChild(h)
+
+h.animate([
+{transform:"translateY(0)"},
+{transform:"translateY(100vh)",opacity:0}
+],{duration:4000})
+
+setTimeout(()=>h.remove(),4000)
+
+}
+
+setInterval(heart,600)
+
+</script>
+
+</body>
+</html>
